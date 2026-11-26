@@ -1,0 +1,30 @@
+services:
+  gitlab-runner-lint:
+    image: gitlab/gitlab-runner:latest
+    container_name: gitlab_runner_lint
+    restart: unless-stopped
+    volumes:
+      - ./data/gitlab-runner/lint:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  gitlab-runner-security:
+    image: gitlab/gitlab-runner:latest
+    container_name: gitlab_runner_security
+    restart: unless-stopped
+    volumes:
+      - ./data/gitlab-runner/security:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  gitlab-runner-validate:
+    image: gitlab/gitlab-runner:latest
+    container_name: gitlab_runner_validate
+    restart: unless-stopped
+    volumes:
+      - ./data/gitlab-runner/validate:/etc/gitlab-runner
+      - /var/run/docker.sock:/var/run/docker.sock
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

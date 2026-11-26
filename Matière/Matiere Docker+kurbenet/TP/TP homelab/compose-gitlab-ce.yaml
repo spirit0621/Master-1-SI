@@ -1,0 +1,24 @@
+services:
+  # Serveur GitLab Community Edition (Machine 2)
+  gitlab:
+    image: gitlab/gitlab-ce:latest
+    container_name: gitlab_server
+    restart: unless-stopped
+    hostname: gitlab.local
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://localhost:8929'
+        nginx['listen_port'] = 80
+        gitlab_rails['gitlab_shell_ssh_port'] = 2222
+        # Optimisation memoire pour environnement de test
+        puma['worker_processes'] = 2
+        sidekiq['max_concurrency'] = 10
+    ports:
+      - "8929:80"
+      - "8443:443"
+      - "2222:22"
+    volumes:
+      - ./data/gitlab/config:/etc/gitlab
+      - ./data/gitlab/logs:/var/log/gitlab
+      - ./data/gitlab/data:/var/opt/gitlab
+    shm_size: '256m'

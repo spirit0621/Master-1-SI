@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Présentation .dockerignore & USER — Master 1 SI</title>
+  <style>
+    :root {
+      --primary: #38bdf8;
+      --secondary: #818cf8;
+      --dark-bg: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --warning: #f59e0b;
+      --danger: #f43f5e;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    body {
+      background: var(--dark-bg);
+      color: var(--text-main);
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      padding: 14px 30px;
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+    .badge {
+      background: var(--primary);
+      color: #0f172a;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .timer-container {
+      font-family: monospace;
+      font-size: 16px;
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.1);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .slides-viewport {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px 40px;
+    }
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 36px 70px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      opacity: 0;
+      transform: translateX(40px);
+      pointer-events: none;
+      transition: all 0.35s ease;
+    }
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: all;
+    }
+    h1 {
+      font-size: 42px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    h2 {
+      font-size: 30px;
+      font-weight: 700;
+      color: #38bdf8;
+      margin-bottom: 18px;
+      border-bottom: 2px solid rgba(56, 189, 248, 0.2);
+      padding-bottom: 8px;
+    }
+    p.lead {
+      font-size: 19px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      margin-top: 10px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    }
+    .card h3 {
+      font-size: 19px;
+      color: #f1f5f9;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card ul {
+      list-style-type: none;
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+    .card ul li::before {
+      content: "✔ ";
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .card.danger ul li::before {
+      content: "✖ ";
+      color: var(--danger);
+    }
+    code, pre {
+      font-family: Consolas, Monaco, "Courier New", monospace;
+      background: #090d16;
+      border-radius: 8px;
+    }
+    pre {
+      padding: 14px 18px;
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #38bdf8;
+      font-size: 14px;
+      overflow-x: auto;
+      margin: 10px 0;
+      line-height: 1.45;
+    }
+    .speaker-notes {
+      margin-top: 16px;
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 4px solid var(--warning);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      color: #fde68a;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .speaker-notes strong {
+      color: var(--warning);
+      display: block;
+      margin-bottom: 3px;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+    footer {
+      padding: 12px 40px;
+      background: rgba(30, 41, 59, 0.85);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-btn {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .nav-btn:hover {
+      background: var(--primary);
+      color: #0f172a;
+    }
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #475569;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .dot.active {
+      background: var(--primary);
+      transform: scale(1.3);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div style="display:flex; align-items:center; gap:12px;">
+      <span class="badge">Master 1 SI</span>
+      <span style="font-weight:600; color:#cbd5e1;">Docker — Performance & Sécurité</span>
+    </div>
+    <div class="timer-container">
+      ⏱️ <span id="timer">00:00</span> / 10:00
+      <button onclick="toggleTimer()" style="background:none; border:none; cursor:pointer; font-size:14px; margin-left:6px;" title="Démarrer/Pause">▶️</button>
+      <button onclick="resetTimer()" style="background:none; border:none; cursor:pointer; font-size:14px;" title="Remise à zéro">🔄</button>
+    </div>
+  </header>
+
+  <div class="slides-viewport">
+
+    <!-- SLIDE 1 : Titre -->
+    <div class="slide active">
+      <span style="color:var(--primary); font-weight:700; letter-spacing:1px; text-transform:uppercase;">Bonnes pratiques Dockerfile</span>
+      <h1>.dockerignore &amp; USER</h1>
+      <p class="lead">Optimiser la taille des images, protéger ses secrets et sécuriser l'exécution des conteneurs.</p>
+      
+      <div class="grid-2">
+        <div class="card">
+          <h3>📦 1. Le fichier <code>.dockerignore</code></h3>
+          <ul>
+            <li>Filtrer le <strong>contexte de build</strong> envoyé au démon Docker</li>
+            <li>Accélérer la construction et préserver le cache des couches</li>
+            <li>Empêcher la fuite de fichiers sensibles (<code>.env</code>, <code>.git</code>, clés SSH)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🛡️ 2. L'instruction <code>USER</code></h3>
+          <ul>
+            <li>Désactiver l'exécution par défaut en tant que <strong><code>root</code> (UID 0)</strong></li>
+            <li>Appliquer le principe du <strong>moindre privilège</strong></li>
+            <li>Bloquer les risques d'élévation de privilèges sur l'hôte</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (00:00 - 01:15) :</strong>
+        "Bonjour à tous. Aujourd'hui, je vous présente deux éléments indispensables pour passer d'un Dockerfile de TP à un Dockerfile professionnel : le fichier .dockerignore et l'instruction USER. Ils répondent à deux enjeux majeurs : la performance du build et la sécurité du conteneur."
+      </div>
+    </div>
+
+    <!-- SLIDE 2 : .dockerignore Problématique -->
+    <div class="slide">
+      <h2>1. <code>.dockerignore</code> : Le piège du <code>COPY . .</code></h2>
+      <p class="lead">Lors d'un <code>docker build .</code>, Docker envoie <strong>l'intégralité du dossier courant</strong> (le contexte de build) au démon avant même d'exécuter le Dockerfile.</p>
+      
+      <div class="grid-2">
+        <div class="card danger">
+          <h3>🛑 Sans <code>.dockerignore</code></h3>
+          <ul>
+            <li>Copie de <code>node_modules/</code> ou <code>venv/</code> (500 Mo+ inutiles)</li>
+            <li>Copie du dossier <code>.git/</code> (tout l'historique du code source)</li>
+            <li><strong>Fuite de secrets :</strong> fichiers <code>.env</code>, certificats <code>.pem</code> copiés dans l'image</li>
+            <li>Cache Docker cassé à chaque modification d'un fichier de log</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>✅ Avec <code>.dockerignore</code></h3>
+          <ul>
+            <li>Contexte de build réduit à quelques kilooctets</li>
+            <li>Build ultra-rapide et image finale légère</li>
+            <li>Cache de build préservé (seul le code utile est surveillé)</li>
+            <li>Zéro secret embarqué par erreur dans les couches de l'image</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (01:15 - 02:30) :</strong>
+        "Quand on tape docker build, le client Docker compresse tout notre dossier et l'envoie au démon. Si on fait un COPY . . sans filtre, on embarque nos dossiers lourds, l'historique Git, et surtout nos fichiers .env contenant les mots de passe !"
+      </div>
+    </div>
+
+    <!-- SLIDE 3 : .dockerignore Exemple -->
+    <div class="slide">
+      <h2>Exemple concret d'un fichier <code>.dockerignore</code></h2>
+      <p class="lead">Placée à la racine du projet, sa syntaxe est identique à celle d'un fichier <code>.gitignore</code>.</p>
+
+      <div class="grid-2">
+        <div>
+          <pre># 1. Dépendances locales & caches
+node_modules/
+venv/
+__pycache__/
+*.pyc
+
+# 2. Gestion de version & Docs
+.git/
+.gitignore
+README.md
+
+# 3. Fichiers Docker eux-mêmes
+Dockerfile
+docker-compose.yml
+.dockerignore
+
+# 4. SECRETS (Critique !)
+.env
+*.pem
+*secret*</pre>
+        </div>
+        <div class="card">
+          <h3>💡 Astuces de Pro à mentionner</h3>
+          <ul>
+            <li><strong>Exclure <code>Dockerfile</code> et <code>.dockerignore</code> :</strong> évite qu'un changement de commentaire ou qu'un <code>COPY . .</code> ne les copie dans le conteneur.</li>
+            <li><strong>Exception avec <code>!</code> :</strong> on peut tout ignorer avec <code>*.md</code> puis autoriser un fichier précis avec <code>!LICENSE.md</code>.</li>
+            <li><strong>Où mettre les secrets alors ?</strong> On les injecte au <code>docker run --env-file .env</code>, jamais au build !</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (02:30 - 03:45) :</strong>
+        "Voici un .dockerignore type. On exclut les dépendances locales, le dossier .git, les fichiers Docker eux-mêmes, et surtout tous les fichiers de secrets. Les secrets ne doivent jamais être copiés au build, mais passés au démarrage du conteneur."
+      </div>
+    </div>
+
+    <!-- SLIDE 4 : USER Problématique -->
+    <div class="slide">
+      <h2>2. L'instruction <code>USER</code> : Le danger du <code>root</code> par défaut</h2>
+      <p class="lead">Par défaut, tous les processus d'un conteneur Docker tournent avec l'utilisateur <strong><code>root</code> (UID 0)</strong>.</p>
+
+      <div class="grid-2">
+        <div class="card danger">
+          <h3>⚠️ Pourquoi est-ce dangereux ?</h3>
+          <ul>
+            <li><strong>Noyau partagé :</strong> Le <code>root</code> du conteneur est le même UID 0 que le <code>root</code> du serveur hôte Linux.</li>
+            <li><strong>Évasion ou Volume monté :</strong> Si un pirate compromet l'application et accède à un volume monté de l'hôte, il peut modifier/supprimer des fichiers système en tant que <code>root</code>.</li>
+            <li>Non-respect des normes de sécurité (CIS Docker Benchmark, Kubernetes PodSecurity).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🛡️ Le Principe du Moindre Privilège</h3>
+          <ul>
+            <li>Une application web ou une API Python n'a aucune raison d'avoir les droits administrateur.</li>
+            <li>On utilise <code>root</code> uniquement au début du build pour installer les paquets (<code>apt</code>, <code>pip</code>).</li>
+            <li>On crée un utilisateur dédié sans privilèges et on bascule dessus avec <code>USER</code> avant le <code>CMD</code>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (03:45 - 05:00) :</strong>
+        "Passons à l'instruction USER. Par défaut, Docker lance tout en root. Comme le conteneur partage le noyau de l'hôte, si un attaquant pirate notre application web qui tourne en root, il peut compromettre les volumes montés ou le serveur hôte. On applique donc le principe du moindre privilège."
+      </div>
+    </div>
+
+    <!-- SLIDE 5 : USER Exemple de code -->
+    <div class="slide">
+      <h2>Implémenter <code>USER</code> proprement dans un Dockerfile</h2>
+      <p class="lead">Création d'un utilisateur système dédié et transfert des permissions avec <code>--chown</code>.</p>
+
+      <pre>FROM python:3.12-slim
+
+WORKDIR /app
+
+# 1. Créer un groupe et un utilisateur système sans privilèges (en tant que root)
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+
+# 2. Installer les dépendances
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 3. Copier le code en attribuant directement la propriété à appuser
+COPY --chown=appuser:appgroup . .
+
+# 4. BASCULER sur l'utilisateur non-root pour l'exécution !
+USER appuser
+
+CMD ["python", "app.py"]</pre>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (05:00 - 06:15) :</strong>
+        "Regardez l'ordre des instructions : on crée d'abord l'utilisateur appuser pendant qu'on est encore root. On utilise COPY --chown pour qu'il soit propriétaire de ses fichiers. Et juste avant CMD, on place USER appuser. Ainsi, le conteneur s'exécutera sans aucun privilège root."
+      </div>
+    </div>
+
+    <!-- SLIDE 6 : Démo -->
+    <div class="slide">
+      <h2>🚀 Démonstration Rapide (1 min 30)</h2>
+      <p class="lead">Vérification en direct dans le dossier <code>demo_dockerignore_user</code></p>
+
+      <div class="grid-2">
+        <div>
+          <pre># 1. Construction de l'image
+docker build -t demo-secu:1.0 ./demo_dockerignore_user
+
+# 2. Exécution du conteneur
+docker run --rm demo-secu:1.0</pre>
+          <div class="card" style="margin-top:14px;">
+            <h3>🔍 Ce que prouve la démo :</h3>
+            <ul>
+              <li>Le fichier <code>secret.env</code> présent dans le dossier Windows n'a <strong>pas été copié</strong> dans le conteneur grâce au <code>.dockerignore</code>.</li>
+              <li>La commande système renvoie <strong><code>appuser (UID 999)</code></strong> au lieu de <code>root (UID 0)</code> grâce à <code>USER</code>.</li>
+            </ul>
+          </div>
+        </div>
+        <div>
+          <pre style="color:#10b981;">=== VÉRIFICATION SÉCURITÉ DOCKER ===
+
+[1] Utilisateur exécutant le conteneur :
+    -> Nom : appuser (UID: 999)
+    -> STATUT : SÉCURISÉ (Non-Root) ✔
+
+[2] Fichiers présents dans /app :
+    -> ['app.py']
+    -> secret.env présent ? NON (Bloqué par .dockerignore) ✔</pre>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (06:15 - 07:45) :</strong>
+        "En lançant ce conteneur de démonstration, on constate immédiatement deux choses : le processus tourne sous l'utilisateur appuser avec l'UID 999 et non root, et le fichier secret.env qui était dans mon dossier local a été totalement filtré par le .dockerignore."
+      </div>
+    </div>
+
+    <!-- SLIDE 7 : Conclusion & Questions -->
+    <div class="slide">
+      <h2>Synthèse &amp; Questions</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>📌 Les 2 Règles d'Or à retenir</h3>
+          <ul>
+            <li><strong>Règle 1 :</strong> Pas de <code>COPY . .</code> sans un fichier <strong><code>.dockerignore</code></strong> (Performance, Cache &amp; Protection des secrets).</li>
+            <li><strong>Règle 2 :</strong> Toujours finir son Dockerfile par <strong><code>USER &lt;non-root&gt;</code></strong> avant <code>CMD</code> / <code>ENTRYPOINT</code> (Sécurité en production).</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>❓ Questions fréquentes</h3>
+          <ul>
+            <li><em>Comment passer les secrets exclus par <code>.dockerignore</code> ?</em><br>➜ Au runtime via <code>docker run --env-file .env</code>.</li>
+            <li><em>Pourquoi ne pas mettre <code>USER</code> tout en haut ?</em><br>➜ Car <code>apt-get</code> a besoin des droits <code>root</code> pendant la phase de build.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-notes">
+        <strong>🗣️ Ce que tu dis à l'oral (07:45 - 08:30) :</strong>
+        "En conclusion, .dockerignore et USER prennent 30 secondes à mettre en place, mais évitent 90% des failles de sécurité et des problèmes de lourdeur d'image en production. Merci pour votre attention, avez-vous des questions ?"
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <button class="nav-btn" onclick="prevSlide()">◀ Précédent</button>
+    <div class="dots" id="dotsContainer"></div>
+    <div style="color:var(--text-muted); font-size:14px;">Slide <span id="currentSlideNum">1</span> / 7</div>
+    <button class="nav-btn" onclick="nextSlide()">Suivant ▶</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const dotsContainer = document.getElementById('dotsContainer');
+    const currentSlideNum = document.getElementById('currentSlideNum');
+
+    slides.forEach((_, i) => {
+      const dot = document.createElement('div');
+      dot.className = `dot ${i === 0 ? 'active' : ''}`;
+      dot.onclick = () => goToSlide(i);
+      dotsContainer.appendChild(dot);
+    });
+
+    function showSlide(index) {
+      slides[currentSlide].classList.remove('active');
+      document.querySelectorAll('.dot')[currentSlide].classList.remove('active');
+      currentSlide = (index + slides.length) % slides.length;
+      slides[currentSlide].classList.add('active');
+      document.querySelectorAll('.dot')[currentSlide].classList.add('active');
+      currentSlideNum.textContent = currentSlide + 1;
+    }
+
+    function nextSlide() { showSlide(currentSlide + 1); }
+    function prevSlide() { showSlide(currentSlide - 1); }
+    function goToSlide(i) { showSlide(i); }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+      if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    let seconds = 0;
+    let timerInterval = null;
+    function updateTimer() {
+      seconds++;
+      const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const s = String(seconds % 60).padStart(2, '0');
+      document.getElementById('timer').textContent = `${m}:${s}`;
+    }
+    function toggleTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      } else {
+        timerInterval = setInterval(updateTimer, 1000);
+      }
+    }
+    function resetTimer() {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      seconds = 0;
+      document.getElementById('timer').textContent = "00:00";
+    }
+  </script>
+</body>
+</html>

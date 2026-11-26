@@ -1,0 +1,12 @@
+# Exclure les fichiers secrets et configurations locales
+secret.env
+*.env
+documentation persoo/
+
+# Exclure les supports de présentation et scripts du COPY 
+*.md
+*.html
+*.ps1
+*.yml
+.dockerignore
+Dockerfile

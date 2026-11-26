@@ -1,0 +1,18 @@
+# Exclusion des secrets et fichiers d'environnement
+.env
+*.env
+
+# Exclusion des données persistantes
+data/
+
+# Exclusion de la documentation et des fichiers non applicatifs
+Documentation Perso/
+*.md
+*.drawio
+*.pptx
+
+# Exclusion Git et système
+.git
+.gitignore
+.dockerignore
+compose.yaml

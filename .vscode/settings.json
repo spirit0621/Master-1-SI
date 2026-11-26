@@ -1,5 +1,44 @@
 {
   "cSpell.enabled": false,
   "terminal.integrated.shellIntegration.environmentReporting": true,
-  "terminal.integrated.environmentChangesRelaunch": true
+  "terminal.integrated.environmentChangesRelaunch": true,
+  "files.associations": {
+    "Dockerfile*": "dockerfile",
+    "*.dockerfile": "dockerfile",
+    "*.sql": "sql",
+    "*.py": "python",
+    "*.json": "json",
+    "*.yaml": "yaml",
+    "*.yml": "yaml",
+    "*.md": "markdown",
+    "*.sh": "bash",
+    "*.zsh": "bash",
+    "*.fish": "fish",
+    "*.ps1": "powershell",
+    "*.bat": "bat",
+    "*.cmd": "bat",
+    "*.txt": "text",
+    "*.log": "log",
+    "*.ini": "ini",
+    "*.cfg": "ini",
+    "*.conf": "ini",
+    "*.csv": "csv",
+    "*.xml": "xml",
+    "*.html": "html",
+    "*.css": "css",
+    "*.js": "javascript",
+    "*.ts": "typescript",
+    "*.tsx": "typescript",
+    "*.jsx": "javascript",
+    "*.map": "json"
+    
+  },
+  "editor.quickSuggestions": {
+    "other": "on",
+    "comments": "off",
+    "strings": "on"
+  },
+  "editor.suggestOnTriggerCharacters": true,
+  "editor.inlineSuggest.enabled": true,
+  "editor.snippetSuggestions": "top"
 }

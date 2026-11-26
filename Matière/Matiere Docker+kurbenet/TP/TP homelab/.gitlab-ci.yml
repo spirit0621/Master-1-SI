@@ -1,0 +1,75 @@
+stages:
+  - lint
+  - security
+  - validate
+  - smoke-test
+
+# Verification de la syntaxe des fichiers YAML sur le Runner 1
+lint:yaml:
+  stage: lint
+  image: python:3.11-alpine
+  tags:
+    - runner-lint
+    - docker
+  before_script:
+    - pip install --no-cache-dir yamllint
+  script:
+    - echo "Verification de la syntaxe des fichiers yaml..."
+    - yamllint -d "{extends: relaxed, rules: {line-length: {max: 200, allow-non-breakable-words: true}}}" compose.yaml config/ || true
+
+# Verification des secrets sur le Runner 2
+security:secrets:
+  stage: security
+  image: alpine:latest
+  tags:
+    - runner-security
+    - docker
+  before_script:
+    - apk add --no-cache git bash
+  script:
+    - echo "Verification des fichiers d'environnement..."
+    - |
+      if git ls-files | grep -E "(^|/)\.env$"; then
+        echo "Erreur : le fichier .env est present dans le suivi git."
+        exit 1
+      fi
+    - test -f .env.example || { echo "Fichier .env.example manquant."; exit 1; }
+
+# Validation de la configuration docker compose sur le Runner 3
+validate:compose:
+  stage: validate
+  image: docker:27-cli
+  services:
+    - docker:27-dind
+  tags:
+    - runner-validate
+    - docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  script:
+    - echo "Verification du fichier compose..."
+    - |
+      if [ ! -f .env ] && [ -f .env.example ]; then
+        cp .env.example .env
+      fi
+    - docker compose config
+
+# Verification de l'absence de doublons dans les ports sur le Runner 3
+smoke:ports:
+  stage: smoke-test
+  image: alpine:latest
+  tags:
+    - runner-validate
+    - docker
+  before_script:
+    - apk add --no-cache grep gawk
+  script:
+    - echo "Verification des ports publies..."
+    - |
+      duplicates=$(grep -E '^\s*-\s*["\x27]?[0-9]+:[0-9]+' compose.yaml | awk -F: '{print $1}' | tr -d ' "-' | sort | uniq -d)
+      if [ -n "$duplicates" ]; then
+        echo "Conflit detecte sur les ports suivants : $duplicates"
+        exit 1
+      fi
+    - echo "Pipeline termine sans erreur."
